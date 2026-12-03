@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Katalog Buku Digital SIBI — MIS &amp; SMP Jihadiyah Palembang</title>
+  <meta name="description" content="Katalog Buku Digital Terintegrasi SIBI (Sistem Informasi Perbukuan Indonesia - Kemendikdasmen) untuk MIS Jihadiyah Palembang dan SMP Jihadiyah Palembang." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="js/fallback-data.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/sibi-service.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Perpustakaan Digital Jihadiyah</h1>
+          <p class="brand-sub">MIS &amp; SMP Jihadiyah Palembang • Terintegrasi SIBI Kemendikdasmen</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="syncPill" class="sync-pill is-loading" title="Status sinkronisasi API SIBI">
+          <span class="sync-dot"></span>
+          <span id="syncText" class="sync-pill-text">Menghubungkan SIBI...</span>
+        </div>
+        <button id="btnSyncSibi" class="btn btn-sm" type="button" title="Sinkronkan ulang katalog dari server SIBI">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          <span>Sinkronkan SIBI</span>
+        </button>
+        <button id="btnTheme" class="icon-btn" type="button" aria-label="Ubah tema gelap/terang" title="Ubah tema gelap/terang">
+          <svg id="iconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg id="iconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-tabs-wrap">
+      <div class="container">
+        <nav class="nav-tabs" aria-label="Kategori Jenjang dan Koleksi">
+          <button class="nav-tab active" data-tab="ALL" type="button">
+            Semua Buku <span class="tab-count" id="countAll">0</span>
+          </button>
+          <button class="nav-tab" data-tab="MIS" type="button">
+            MIS Jihadiyah (Kelas 1–6) <span class="tab-count" id="countMis">0</span>
+          </button>
+          <button class="nav-tab" data-tab="SMP" type="button">
+            SMP Jihadiyah (Kelas 7–9) <span class="tab-count" id="countSmp">0</span>
+          </button>
+          <button class="nav-tab" data-tab="LITERASI" type="button">
+            Literasi &amp; Non-Teks <span class="tab-count" id="countLiterasi">0</span>
+          </button>
+          <button class="nav-tab" data-tab="RAK" type="button">
+            Rak Saya <span class="tab-count" id="countRak">0</span>
+          </button>
+          <button class="nav-tab" data-tab="SEKOLAH" type="button">
+            Koleksi Sekolah <span class="tab-count" id="countSekolah">0</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badges">
+          <span class="hero-badge gold">Yayasan Jihadiyah Palembang</span>
+          <span class="hero-badge">MIS • NPSN 60705163</span>
+          <span class="hero-badge">SMP • NPSN 10609521</span>
+        </div>
+        <h2 class="hero-title">Katalog Buku Digital Terintegrasi SIBI</h2>
+        <p class="hero-desc">
+          Akses gratis dan legal buku teks utama Kurikulum Merdeka, Kurikulum 2013, buku bacaan literasi resmi Pusat Perbukuan Kemendikdasmen, serta koleksi madrasah/lokal untuk siswa dan guru MIS &amp; SMP Jihadiyah Palembang.
+        </p>
+
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input id="searchInput" class="search-input" type="search" placeholder="Cari judul buku, mata pelajaran, atau kelas (contoh: Matematika Kelas 7, IPAS, PAI)..." aria-label="Cari buku" />
+          <button id="btnClearSearch" class="search-clear" type="button" title="Hapus pencarian" hidden>&times;</button>
+          <span class="kbd-hint" title="Tekan tombol / untuk mencari">/</span>
+        </div>
+
+        <div class="quick-chips">
+          <span class="quick-chip-label">Pencarian cepat:</span>
+          <button class="quick-chip" data-quick="Matematika" type="button">Matematika</button>
+          <button class="quick-chip" data-quick="Bahasa Indonesia" type="button">Bahasa Indonesia</button>
+          <button class="quick-chip" data-quick="IPAS" type="button">IPAS</button>
+          <button class="quick-chip" data-quick="IPA" type="button">IPA</button>
+          <button class="quick-chip" data-quick="Bahasa Inggris" type="button">Bahasa Inggris</button>
+          <button class="quick-chip" data-quick="Pendidikan Agama Islam" type="button">PAI</button>
+          <button class="quick-chip" data-quick="Informatika" type="button">Informatika</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="statMis">—</div>
+          <div class="stat-label">Buku Jenjang MIS</div>
+          <div class="stat-sub">Kelas 1 s.d. 6 (SD/MI)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statSmp">—</div>
+          <div class="stat-label">Buku Jenjang SMP</div>
+          <div class="stat-sub">Kelas 7 s.d. 9 (SMP/MTs)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statLiterasi">—</div>
+          <div class="stat-label">Literasi &amp; Non-Teks</div>
+          <div class="stat-sub">Jenjang Baca A, B, C, D</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statSekolah">—</div>
+          <div class="stat-label">Koleksi Lokal Sekolah</div>
+          <div class="stat-sub">Kemenag &amp; Modul Guru</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-content" id="catalogAnchor">
+    <div id="schoolToolbar" class="school-toolbar" hidden>
+      <div class="school-toolbar-info">
+        <h2>Koleksi Internal MIS &amp; SMP Jihadiyah Palembang</h2>
+        <p>Tambahkan buku Kemenag Madrasah, modul ajar guru, atau tautan PDF sekolah. Data tersimpan di browser dan dapat diekspor/impor sebagai JSON.</p>
+      </div>
+      <div class="school-toolbar-actions">
+        <button id="btnAddSchoolBook" class="btn btn-primary btn-sm" type="button">+ Tambah Buku / Modul</button>
+        <button id="btnExportSchool" class="btn btn-sm" type="button">Ekspor JSON</button>
+        <label class="btn btn-sm" for="importSchoolFile">Impor JSON</label>
+        <input id="importSchoolFile" type="file" accept=".json,application/json" hidden />
+      </div>
+    </div>
+
+    <div id="rackSubtabs" class="rack-subtabs" hidden>
+      <button id="btnRackBookmarks" class="btn btn-sm btn-primary" type="button">Buku Tersimpan</button>
+      <button id="btnRackHistory" class="btn btn-sm" type="button">Riwayat Baca</button>
+      <button id="btnClearHistory" class="btn btn-sm btn-danger" type="button" hidden>Hapus Riwayat</button>
+    </div>
+
+    <section class="filter-panel" aria-label="Filter Katalog Buku">
+      <div class="filter-row">
+        <div class="filter-field">
+          <label for="filterKurikulum">Kurikulum / Jenis</label>
+          <select id="filterKurikulum" class="filter-select">
+            <option value="">Semua Kurikulum</option>
+            <option value="kurmer">Kurikulum Merdeka</option>
+            <option value="k13">Kurikulum 2013</option>
+            <option value="nonteks">Buku Non-Teks / Literasi</option>
+            <option value="kemenag">Kemenag / Lokal Sekolah</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filterKelas">Kelas / Level</label>
+          <select id="filterKelas" class="filter-select">
+            <option value="">Semua Kelas</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filterPeruntukan">Peruntukan</label>
+          <select id="filterPeruntukan" class="filter-select">
+            <option value="">Siswa &amp; Guru</option>
+            <option value="siswa">Buku Siswa</option>
+            <option value="guru">Buku Panduan Guru</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filterMapel">Mata Pelajaran</label>
+          <select id="filterMapel" class="filter-select">
+            <option value="">Semua Mata Pelajaran</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filterFormat">Format</label>
+          <select id="filterFormat" class="filter-select">
+            <option value="">Semua Format</option>
+            <option value="pdf">PDF Digital</option>
+            <option value="audio">Buku Audio</option>
+            <option value="interactive">Buku Interaktif</option>
+          </select>
+        </div>
+
+        <div>
+          <button id="btnResetFilters" class="btn" type="button">Reset Filter</button>
+        </div>
+      </div>
+
+      <div class="filter-meta-row">
+        <div id="resultSummary" class="result-summary">Memuat katalog buku...</div>
+        <div class="filter-right-controls">
+          <select id="sortSelect" class="filter-select" aria-label="Urutkan buku">
+            <option value="default">Urutan Bawaan SIBI</option>
+            <option value="title-asc">Judul (A – Z)</option>
+            <option value="title-desc">Judul (Z – A)</option>
+            <option value="kelas-asc">Kelas (Terendah – Tertinggi)</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="Mode tampilan">
+            <button id="btnViewGrid" class="view-btn active" type="button" title="Tampilan Grid">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            </button>
+            <button id="btnViewList" class="view-btn" type="button" title="Tampilan Daftar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="activeChips" class="active-chips"></div>
+    </section>
+
+    <section id="booksContainer" class="books-grid" aria-live="polite"></section>
+    <div id="paginationContainer" class="pagination"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>Yayasan Jihadiyah Palembang</h3>
+          <p><strong>MIS Jihadiyah Palembang</strong> — NPSN 60705163 (Jenjang SD/MI)</p>
+          <p><strong>SMP Jihadiyah Palembang</strong> — NPSN 10609521 (Jenjang SMP/MTs)</p>
+          <p>Jl. Sultan Agung No. 228, RT 09 / RW 03, Kel. 1 Ilir, Kec. Ilir Timur II, Kota Palembang, Sumatera Selatan 30117</p>
+        </div>
+        <div>
+          <h3>Sumber Data Resmi</h3>
+          <ul>
+            <li><a href="https://buku.kemendikdasmen.go.id/" target="_blank" rel="noopener noreferrer">SIBI — Pusat Perbukuan Kemendikdasmen</a></li>
+            <li><a href="https://buku.kemendikdasmen.go.id/katalog/buku-kurikulum-merdeka" target="_blank" rel="noopener noreferrer">Katalog Kurikulum Merdeka SIBI</a></li>
+            <li><a href="https://madrasah.kemenag.go.id/buku/" target="_blank" rel="noopener noreferrer">E-Book Madrasah Kemenag RI</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Catatan Penggunaan</h3>
+          <p>Seluruh buku SIBI bersifat gratis dan legal untuk pembelajaran di sekolah maupun di rumah. Fitur <em>Rak Saya</em> &amp; <em>Koleksi Sekolah</em> tersimpan lokal di perangkat Anda.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Katalog Buku Digital MIS &amp; SMP Jihadiyah Palembang</span>
+        <span id="lastSyncFooter">Status: Menunggu sinkronisasi SIBI</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Detail Buku -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="detailModalTitle" class="modal-title">Detail Buku</h2>
+        <button id="closeDetailModal" class="icon-btn" type="button" aria-label="Tutup detail">&times;</button>
+      </div>
+      <div id="detailModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Pembaca PDF -->
+  <div id="readerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="readerModalTitle" hidden>
+    <div class="modal-card modal-reader">
+      <div class="modal-header">
+        <h2 id="readerModalTitle" class="modal-title">Baca Buku Digital</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a id="readerOpenTab" class="btn btn-sm" href="#" target="_blank" rel="noopener noreferrer">Buka Tab Baru</a>
+          <a id="readerDownload" class="btn btn-sm btn-primary" href="#" target="_blank" rel="noopener noreferrer" download>Unduh PDF</a>
+          <button id="closeReaderModal" class="icon-btn" type="button" aria-label="Tutup pembaca">&times;</button>
+        </div>
+      </div>
+      <iframe id="readerFrame" class="reader-frame" title="Pembaca PDF SIBI"></iframe>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Koleksi Sekolah -->
+  <div id="schoolFormModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="schoolFormTitle" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="schoolFormTitle" class="modal-title">Tambah Buku Koleksi Sekolah</h2>
+        <button id="closeSchoolFormModal" class="icon-btn" type="button" aria-label="Tutup form">&times;</button>
+      </div>
+      <form id="schoolBookForm">
+        <div class="modal-body">
+          <input type="hidden" id="sbId" />
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="sbJudul">Judul Buku / Modul *</label>
+              <input id="sbJudul" class="form-control" type="text" required placeholder="Contoh: Fikih MI Kelas V (Kemenag)" />
+            </div>
+            <div class="form-group">
+              <label for="sbUnit">Unit Sekolah *</label>
+              <select id="sbUnit" class="form-control" required>
+                <option value="MIS">MIS Jihadiyah (SD/MI)</option>
+                <option value="SMP">SMP Jihadiyah (SMP/MTs)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sbKelas">Kelas</label>
+              <select id="sbKelas" class="form-control">
+                <option value="">Umum / Semua Kelas</option>
+                <option value="1">Kelas 1</option>
+                <option value="2">Kelas 2</option>
+                <option value="3">Kelas 3</option>
+                <option value="4">Kelas 4</option>
+                <option value="5">Kelas 5</option>
+                <option value="6">Kelas 6</option>
+                <option value="7">Kelas 7</option>
+                <option value="8">Kelas 8</option>
+                <option value="9">Kelas 9</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sbMapel">Mata Pelajaran</label>
+              <input id="sbMapel" class="form-control" type="text" placeholder="PAI & Bahasa Arab / Modul Ajar" />
+            </div>
+            <div class="form-group">
+              <label for="sbPeruntukan">Peruntukan</label>
+              <select id="sbPeruntukan" class="form-control">
+                <option value="siswa">Buku Siswa</option>
+                <option value="guru">Buku Panduan Guru</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sbWriter">Penulis / Penyusun</label>
+              <input id="sbWriter" class="form-control" type="text" placeholder="Kemenag RI / Guru Jihadiyah" />
+            </div>
+            <div class="form-group">
+              <label for="sbYear">Tahun Terbit</label>
+              <input id="sbYear" class="form-control" type="text" placeholder="2024" />
+            </div>
+            <div class="form-group full">
+              <label for="sbAttachment">Tautan PDF / Halaman Buku *</label>
+              <input id="sbAttachment" class="form-control" type="url" required placeholder="https://..." />
+            </div>
+            <div class="form-group full">
+              <label for="sbImage">Tautan Gambar Sampul (Opsional)</label>
+              <input id="sbImage" class="form-control" type="url" placeholder="https://..." />
+            </div>
+            <div class="form-group full">
+              <label for="sbDescription">Catatan / Deskripsi Singkat</label>
+              <textarea id="sbDescription" class="form-control" rows="2" placeholder="Keterangan kurikulum, edisi, atau catatan penggunaan di MIS/SMP Jihadiyah..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btnCancelSchoolForm" class="btn" type="button">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan ke Koleksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+</body>
+</html>
