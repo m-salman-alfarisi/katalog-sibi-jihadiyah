@@ -98,8 +98,11 @@
 
   function getBookById(id) {
     var target = String(id);
-    for (var i = 0; i < state.allBooks.length; i++) {
-      if (String(state.allBooks[i].id) === target) return state.allBooks[i];
+    for (var i = 0; i < state.sibiBooks.length; i++) {
+      if (String(state.sibiBooks[i].id) === target) return state.sibiBooks[i];
+    }
+    for (var j = 0; j < state.schoolBooks.length; j++) {
+      if (String(state.schoolBooks[j].id) === target) return state.schoolBooks[j];
     }
     return null;
   }
@@ -111,7 +114,7 @@
         return global.SibiService.normalizeBook(b);
       })
       .filter(Boolean);
-    state.allBooks = state.schoolBooks.concat(state.sibiBooks);
+    state.allBooks = state.sibiBooks.slice();
   }
 
   function updateSyncBadge() {
@@ -161,7 +164,7 @@
     els.statMis.textContent = mis;
     els.statSmp.textContent = smp;
     els.statLiterasi.textContent = lit;
-    els.statSekolah.textContent = sch;
+    els.statTotal.textContent = state.sibiBooks.length;
   }
 
   function getTabScopedBooks() {
@@ -441,7 +444,7 @@
         var formatBadge = b.tipe_file === 'audio' ? 'AUDIO' : b.tipe_file === 'interactive' ? 'INTERAKTIF' : 'PDF';
 
         var schoolEditBtns =
-          b.source === 'sekolah'
+          state.activeTab === 'SEKOLAH' && b.source === 'sekolah'
             ? '<button class="btn btn-sm" type="button" data-edit-school="' + escapeHtml(b.id) + '" title="Ubah buku">Ubah</button>' +
               '<button class="btn btn-sm btn-danger" type="button" data-del-school="' + escapeHtml(b.id) + '" title="Hapus buku">Hapus</button>'
             : '';
@@ -1113,7 +1116,7 @@
     els.statMis = $('statMis');
     els.statSmp = $('statSmp');
     els.statLiterasi = $('statLiterasi');
-    els.statSekolah = $('statSekolah');
+    els.statTotal = $('statTotal');
 
     els.searchInput = $('searchInput');
     els.btnClearSearch = $('btnClearSearch');

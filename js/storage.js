@@ -90,6 +90,15 @@
     return [];
   }
 
+  var LEGACY_SEEDED_IDS = [
+    'sch-kemenag-qh-mi',
+    'sch-kemenag-akidah-mi',
+    'sch-kemenag-fikih-mi',
+    'sch-kemenag-ski-mi',
+    'sch-kemenag-arab-mi',
+    'sch-smp-tahfidz'
+  ];
+
   function getDefaultSchoolBooks() {
     var defaults = global.SCHOOL_DEFAULT_BOOKS;
     return Array.isArray(defaults) ? JSON.parse(JSON.stringify(defaults)) : [];
@@ -113,7 +122,14 @@
       return seeded;
     }
     var list = safeGet(KEYS.SCHOOL_BOOKS, []);
-    return Array.isArray(list) ? list : [];
+    if (!Array.isArray(list)) return [];
+    var cleaned = list.filter(function (item) {
+      return item && LEGACY_SEEDED_IDS.indexOf(String(item.id)) === -1;
+    });
+    if (cleaned.length !== list.length) {
+      safeSet(KEYS.SCHOOL_BOOKS, cleaned);
+    }
+    return cleaned;
   }
 
   function saveSchoolBook(book) {
